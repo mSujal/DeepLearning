@@ -51,8 +51,6 @@ def make_dataloader(csv_path, target_col, batch_size=32, val_size=0.15, test_siz
         X_temp, y_temp, test_size=relative_test_size, random_state=42
     )
 
-    print("Val y variance:", np.var(y_val))
-    print("Val y mean:", np.mean(y_val))
     # Fit Scaler on traininig data and apply to all splits
     scaler = StandardScaler()
     X_train = scaler.fit_transform(X_train)
@@ -97,62 +95,63 @@ model = ModelNN(input_dim=input_dim)
 criterion = nn.MSELoss()
 optimizer = optim.Adam(model.parameters(), lr=1e-3)
 
-# # Training
-# epochs = 100 # Same structure as in tensorflow implementation
-# train_history = []
-# val_history = []
-# r2_history = [] 
+# Training
+epochs = 100 # Same structure as in tensorflow implementation
+train_history = []
+val_history = []
+r2_history = [] 
 
-# for epoch in range(epochs):
-#     # --- Train ---
-#     model.train()
-#     train_loss = 0 
-#     for X_batch_train, y_batch_train in train_loader:
-#         optimizer.zero_grad() 
-#         output_train = model(X_batch_train).squeeze()
-#         loss_train = criterion(output_train, y_batch_train)
-#         loss_train.backward()
-#         optimizer.step()
-#         train_loss += loss_train.item()
+for epoch in range(epochs):
+    # --- Train ---
+    model.train()
+    train_loss = 0 
+    for X_batch_train, y_batch_train in train_loader:
+        optimizer.zero_grad() 
+        output_train = model(X_batch_train).squeeze()
+        loss_train = criterion(output_train, y_batch_train)
+        loss_train.backward()
+        optimizer.step()
+        train_loss += loss_train.item()
 
-#     avg_train_loss = train_loss / len(train_loader)
-#     train_history.append(avg_train_loss)
+    avg_train_loss = train_loss / len(train_loader)
+    train_history.append(avg_train_loss)
 
-#     # --- Eval ---
-#     model.eval()
-#     val_loss = 0 
-#     all_preds = []
-#     all_targets = []
-#     with torch.no_grad():
-#         for X_batch_val, y_batch_val in val_loader:
-#             output_val = model(X_batch_val).squeeze()
-#             loss_val = criterion(output_val, y_batch_val)
-#             val_loss += loss_val.item()
+    # --- Eval ---
+    model.eval()
+    val_loss = 0 
+    all_preds = []
+    all_targets = []
+    with torch.no_grad():
+        for X_batch_val, y_batch_val in val_loader:
+            output_val = model(X_batch_val).squeeze()
+            loss_val = criterion(output_val, y_batch_val)
+            val_loss += loss_val.item()
 
-#             all_preds.append(output_val)
-#             all_targets.append(y_batch_val)
+            all_preds.append(output_val)
+            all_targets.append(y_batch_val)
    
-#     avg_val_loss = val_loss / len(val_loader)
-#     val_history.append(avg_val_loss)
+    avg_val_loss = val_loss / len(val_loader)
+    val_history.append(avg_val_loss)
 
-#     all_preds = torch.cat(all_preds).numpy()
-#     all_targets = torch.cat(all_targets).numpy()
-#     r2 = r2_score(all_targets, all_preds)
-#     r2_history.append(r2)
+    all_preds = torch.cat(all_preds).numpy()
+    all_targets = torch.cat(all_targets).numpy()
+    r2 = r2_score(all_targets, all_preds)
+    r2_history.append(r2)
 
-#     print(f"Epoch {epoch+1}/{epochs} r2: {r2:.4f} train_ loss: {(train_loss / len(train_loader)):.4f} validation_loss: {(val_loss / len(val_loader)):.4f}")
+    print(f"Epoch {epoch+1}/{epochs} r2: {r2:.4f} train_ loss: {(train_loss / len(train_loader)):.4f} validation_loss: {(val_loss / len(val_loader)):.4f}")
 
-# # train validation loss plot
-# def plot_loss(train_loss=train_history, val_loss=val_history):
-#     epochs = np.arange(1, len(train_loss) + 1)
-#     fig, ax = plt.subplots(figsize=(8, 6))
-#     ax.plot(epochs, train_loss, label="Train Loss")
-#     ax.plot(epochs, val_loss, label="Validation Loss")
-#     ax.set_xlabel("Epoch")
-#     ax.set_ylabel("Loss")
-#     ax.set_title("Train Validation Loss")
-#     plt.legend()
-#     plt.show()
+# train validation loss plot
+def plot_loss(train_loss=train_history, val_loss=val_history):
+    epochs = np.arange(1, len(train_loss) + 1)
+    fig, ax = plt.subplots(figsize=(8, 6))
+    ax.plot(epochs, train_loss, label="Train Loss")
+    ax.plot(epochs, val_loss, label="Validation Loss")
+    ax.set_xlabel("Epoch")
+    ax.set_ylabel("Loss")
+    ax.set_title("Train Validation Loss")
+    plt.legend()
+    fig.savefig("Images/regression_loss_pytorch.png", dpi=300, bbox_inches="tight")
+    plt.show()
 
-# plot_loss(train_history, val_history)
+plot_loss(train_history, val_history)
 
